@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Groundwater Monitoring Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Groundwater Monitoring Dashboard</h1>
+      <p class="subtitle">Offline piezometer network &amp; telemetry log</p>
+    </div>
+    <div id="basin-cards" class="basin-cards"></div>
+  </header>
+
+  <main class="layout">
+    <section class="panel map-panel">
+      <div class="panel-header">
+        <h2>Station Coordinate Map</h2>
+        <div class="controls">
+          <label for="basin-filter">Basin:</label>
+          <select id="basin-filter">
+            <option value="">All Basins</option>
+          </select>
+        </div>
+      </div>
+      <canvas id="station-map" width="760" height="440"></canvas>
+      <div class="legend">
+        <span><i class="dot musi"></i>Musi</span>
+        <span><i class="dot manjira"></i>Manjira</span>
+        <span><i class="dot krishna"></i>Krishna</span>
+        <span><i class="dot godavari"></i>Godavari</span>
+      </div>
+    </section>
+
+    <section class="panel detail-panel">
+      <div class="panel-header">
+        <h2 id="detail-title">Select a Station</h2>
+      </div>
+      <div id="detail-empty" class="empty-state">
+        Click any station on the map or in the table below to inspect its metadata and reading history.
+      </div>
+      <div id="detail-content" class="hidden">
+        <div id="station-meta" class="meta-grid"></div>
+
+        <form id="reading-form" class="reading-form">
+          <h3>Log Manual Reading</h3>
+          <div class="form-row">
+            <input type="number" id="water-level-input" step="0.01" min="0" placeholder="Depth to water (m)" required />
+            <input type="text" id="source-input" value="FIELD_CHECK" placeholder="Source" />
+            <button type="submit">Add</button>
+          </div>
+          <p id="form-status" class="form-status"></p>
+        </form>
+
+        <h3>Reading History</h3>
+        <div class="table-scroll small-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Recorded At (UTC)</th>
+                <th>Water Level (m)</th>
+                <th>Source</th>
+              </tr>
+            </thead>
+            <tbody id="readings-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel table-panel">
+    <div class="panel-header">
+      <h2>Monitoring Stations (<span id="station-count">0</span>)</h2>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Basin</th>
+            <th>Latitude</th>
+            <th>Longitude</th>
+            <th>Well Depth (m)</th>
+            <th>Latest Level (m)</th>
+            <th>Last Recorded</th>
+          </tr>
+        </thead>
+        <tbody id="stations-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script src="/map.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
