@@ -24,8 +24,14 @@ jobs:
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Build and run tests
-        run: mvn clean test
+      - name: Build, test, and package JAR
+        run: mvn clean package
+
+      - name: Upload executable JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: groundwater-monitor-jar
+          path: groundwater-monitor/target/*.jar
 
       - name: Smoke test application startup
         run: |
