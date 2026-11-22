@@ -25,7 +25,7 @@ jobs:
           cache: 'maven'
 
       - name: Build, test, and package JAR
-        run: mvn clean package
+        run: mvn clean package -Dsurefire.useFile=false
 
       - name: Upload executable JAR artifact
         uses: actions/upload-artifact@v4
