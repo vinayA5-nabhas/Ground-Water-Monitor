@@ -1,0 +1,6 @@
+target/
+logs/
+data/
+.vscode/
+*.log
+Dockerfile

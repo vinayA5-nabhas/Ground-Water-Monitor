@@ -1,0 +1,18 @@
+# Build output (regenerate with `mvn package` and `npm run build`)
+**/target/
+frontend/dist/
+
+# Dependencies (platform-specific; install on your own machine)
+frontend/node_modules/
+
+# Local scratch output
+frontend/.tmp/
+
+# Editors / OS
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Service log files (written at runtime)
+**/logs/
