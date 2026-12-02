@@ -398,12 +398,21 @@ export default function App() {
         stations={stations}
         soundOn={soundOn}
         drawerOpen={drawerOpen}
+        baseLayer={baseLayer}
+        showLabels={showLabels}
         onToggleMenu={() => {
           const next = !drawerOpen;
           setDrawerOpen(next);
           soundFx.playDrawer(next);
         }}
         onToggleSound={() => setSoundOn(soundFx.toggle())}
+        onFocusTelangana={() => flyTo([78.8, 17.6], 6.7)}
+        onResetGlobe={() => {
+          setSearchBoundary(null);
+          flyTo([78.6, 17.6], 1.8);
+        }}
+        onToggleBaseLayer={() => setBaseLayer((prev) => (prev === "satellite" ? "streets" : "satellite"))}
+        onToggleLabels={() => setShowLabels((prev) => !prev)}
         onSelectStation={(st) => {
           setSearchBoundary(null);
           openStationById(st.id, true);
@@ -417,8 +426,6 @@ export default function App() {
         visibleStations={visibleStations}
         totalStations={stations.length}
         activeBasin={activeBasin}
-        baseLayer={baseLayer}
-        showLabels={showLabels}
         onClose={() => {
           setDrawerOpen(false);
           soundFx.playDrawer(false);
@@ -428,13 +435,6 @@ export default function App() {
           setSearchBoundary(null);
           openStationById(st.id, true);
         }}
-        onFocusTelangana={() => flyTo([78.8, 17.6], 6.7)}
-        onResetGlobe={() => {
-          setSearchBoundary(null);
-          flyTo([78.6, 17.6], 1.8);
-        }}
-        onToggleBaseLayer={() => setBaseLayer((prev) => (prev === "satellite" ? "streets" : "satellite"))}
-        onToggleLabels={() => setShowLabels((prev) => !prev)}
       />
 
       {selectedDetail && (
