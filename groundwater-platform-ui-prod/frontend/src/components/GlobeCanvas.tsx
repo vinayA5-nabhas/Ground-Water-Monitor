@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { circlePolygon, depthClass, escapeHtml, pointInPolygon } from "../domain";
+import { circlePolygon, depthClass, escapeHtml, levelStatus, pointInPolygon } from "../domain";
 import type { GpsFix } from "../location";
 import { soundFx } from "../soundFx";
 import type {
@@ -107,6 +107,7 @@ function buildClippedHeatmapFeatures(analysis: BoreAnalysisResponse, polygon: [n
 
 interface GlobeCanvasProps {
   stations: Station[];
+  stationAlertSeverity?: Record<number, "CRITICAL" | "WARNING">;
   baseLayer: "satellite" | "streets";
   showLabels: boolean;
   detectMode: boolean;
@@ -127,6 +128,7 @@ interface GlobeCanvasProps {
 
 export function GlobeCanvas({
   stations,
+  stationAlertSeverity,
   baseLayer,
   showLabels,
   detectMode,
@@ -295,16 +297,52 @@ export function GlobeCanvas({
         paint: { "line-color": "#00f5d4", "line-width": 2, "line-dasharray": [3, 2] },
       });
 
-      // Telemetry station markers on top
+      // Telemetry station markers + anomaly status halos on top
       map.addSource("stations", { type: "geojson", data: emptyFc });
+      map.addLayer({
+        id: "stations-anomaly-ring",
+        type: "circle",
+        source: "stations",
+        paint: {
+          "circle-radius": [
+            "interpolate",
+            ["linear"],
+            ["zoom"],
+            1,
+            ["match", ["get", "status"], "CRITICAL", 12, "WARNING", 10, 0],
+            8,
+            ["match", ["get", "status"], "CRITICAL", 18, "WARNING", 15, 0],
+          ],
+          "circle-color": "rgba(0, 0, 0, 0)",
+          "circle-stroke-width": ["match", ["get", "status"], "CRITICAL", 2.4, "WARNING", 1.8, 0],
+          "circle-stroke-color": [
+            "match",
+            ["get", "status"],
+            "CRITICAL",
+            "#fb7185",
+            "WARNING",
+            "#fbbf24",
+            "rgba(0,0,0,0)",
+          ],
+          "circle-stroke-opacity": 0.9,
+        },
+      });
       map.addLayer({
         id: "stations-glow",
         type: "circle",
         source: "stations",
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 8, 8, 15],
-          "circle-color": "#38e8ff",
-          "circle-opacity": 0.3,
+          "circle-color": [
+            "match",
+            ["get", "status"],
+            "CRITICAL",
+            "#fb7185",
+            "WARNING",
+            "#fbbf24",
+            "#38e8ff",
+          ],
+          "circle-opacity": 0.34,
           "circle-blur": 0.85,
         },
       });
@@ -314,7 +352,15 @@ export function GlobeCanvas({
         source: "stations",
         paint: {
           "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 3.8, 8, 6.8],
-          "circle-color": "#8af5ff",
+          "circle-color": [
+            "match",
+            ["get", "status"],
+            "CRITICAL",
+            "#fb7185",
+            "WARNING",
+            "#fbbf24",
+            "#8af5ff",
+          ],
           "circle-stroke-width": 1.6,
           "circle-stroke-color": "#ffffff",
         },
@@ -648,7 +694,7 @@ export function GlobeCanvas({
     }
   }, [detectMode, boundaryMode]);
 
-  // 4. Sync Station Markers GeoJSON
+  // 4. Sync Station Markers GeoJSON (including live anomaly status halos)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -657,11 +703,25 @@ export function GlobeCanvas({
       if (!src) return;
       src.setData({
         type: "FeatureCollection",
-        features: stations.map((s) => ({
-          type: "Feature",
-          geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
-          properties: { id: s.id, stationCode: s.stationCode, name: s.name, basin: s.basin },
-        })),
+        features: stations.map((s) => {
+          const alertSev = stationAlertSeverity?.[s.id];
+          const depthSt = levelStatus(
+            s.latestWaterLevelMeters,
+            s.warningThresholdMeters,
+            s.criticalThresholdMeters
+          );
+          const status =
+            alertSev === "CRITICAL" || depthSt === "CRITICAL"
+              ? "CRITICAL"
+              : alertSev === "WARNING" || depthSt === "WARNING"
+                ? "WARNING"
+                : "NORMAL";
+          return {
+            type: "Feature",
+            geometry: { type: "Point", coordinates: [s.longitude, s.latitude] },
+            properties: { id: s.id, stationCode: s.stationCode, name: s.name, basin: s.basin, status },
+          };
+        }),
       } as unknown as GeoDataArg);
     };
     if (styleReadyRef.current) apply();
@@ -669,7 +729,7 @@ export function GlobeCanvas({
     return () => {
       map.off("style.load", apply);
     };
-  }, [stations]);
+  }, [stations, stationAlertSeverity]);
 
   // 5. Sync Searched Administrative Boundary Polygon
   useEffect(() => {

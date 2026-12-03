@@ -1,18 +1,53 @@
-# Build output (regenerate with `mvn package` and `npm run build`)
+# --- Java / Maven ---
+target/
 **/target/
-frontend/dist/
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
 
-# Dependencies (platform-specific; install on your own machine)
-frontend/node_modules/
+# --- Application Logs ---
+logs/
+**/logs/
+*.log
 
-# Local scratch output
-frontend/.tmp/
+# --- Frontend (Node / Vite / TypeScript) ---
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+.eslintcache
 
-# Editors / OS
+# --- Local Environment & Secrets ---
+.env
+.env.local
+.env.*.local
+
+# --- Temporary Archives & Backups ---
+*.zip
+*.tar.gz
+*.bak
+*.tmp
+
+# --- IDEs & Editors ---
 .idea/
 *.iml
-.DS_Store
-.vscode/
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
 
-# Service log files (written at runtime)
-**/logs/
+# --- OS Files ---
+.DS_Store
+Thumbs.db
+Desktop.ini
