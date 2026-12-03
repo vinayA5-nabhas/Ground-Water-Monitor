@@ -35,6 +35,10 @@ interface BorePanelProps {
   onOpenPanel: () => void;
   onClosePanel: () => void;
   onOpenZone: (zone: CandidateZone) => void;
+  opsOpen?: boolean;
+  openAlertCount?: number;
+  wsConnected?: boolean;
+  onToggleOps?: () => void;
 }
 
 const FACTOR_ROWS: { key: keyof FactorScores; label: string }[] = [
@@ -190,6 +194,24 @@ export function BorePanel(props: BorePanelProps) {
           </svg>
           <span>{showVillages ? "Hide village wells" : "Show village wells"}</span>
         </button>
+
+        {props.onToggleOps && (
+          <button
+            type="button"
+            className={`glass-btn bore-pill${props.opsOpen ? " active" : ""}`}
+            aria-pressed={Boolean(props.opsOpen)}
+            onClick={() => {
+              soundFx.playPop();
+              props.onToggleOps?.();
+            }}
+          >
+            <span className={`ops-live-dot${props.wsConnected ? " is-live" : ""}`} aria-hidden="true" />
+            <span>Live Ops</span>
+            {(props.openAlertCount ?? 0) > 0 && (
+              <span className="ops-alert-badge">{props.openAlertCount}</span>
+            )}
+          </button>
+        )}
 
         {!panelOpen && hasPanelContent && (
           <button type="button" className="glass-btn bore-pill primary-btn" onClick={props.onOpenPanel}>

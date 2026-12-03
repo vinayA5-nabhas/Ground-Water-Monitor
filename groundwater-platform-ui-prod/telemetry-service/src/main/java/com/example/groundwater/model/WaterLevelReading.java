@@ -4,7 +4,13 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "water_level_readings")
+@Table(
+        name = "water_level_readings",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_reading_station_recorded_at",
+                columnNames = {"station_id", "recorded_at"}
+        )
+)
 public class WaterLevelReading {
 
     @Id

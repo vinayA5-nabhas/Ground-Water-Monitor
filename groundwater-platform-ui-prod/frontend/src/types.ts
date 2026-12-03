@@ -115,3 +115,89 @@ export interface BoundsBox {
 export type CameraTarget =
   | { kind: "fly"; center: [number, number]; zoom: number; nonce: number }
   | { kind: "bounds"; bounds: [[number, number], [number, number]]; nonce: number };
+
+export type AlertStatus = "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+
+export type AnomalySeverity = "CRITICAL" | "WARNING";
+
+export type AnomalyType =
+  | "CRITICAL_THRESHOLD"
+  | "WARNING_THRESHOLD"
+  | "SUDDEN_DROP"
+  | "STALE_SENSOR"
+  | "TELEMETRY_GAP";
+
+export interface AnomalyAlert {
+  id: number;
+  stationId: number;
+  stationCode: string;
+  stationName: string;
+  basin: string;
+  anomalyType: AnomalyType;
+  severity: AnomalySeverity;
+  status: AlertStatus;
+  message: string;
+  metricValue?: number | null;
+  thresholdValue?: number | null;
+  detectedAt: string;
+  acknowledgedAt?: string | null;
+  resolvedAt?: string | null;
+  acknowledgedBy?: string | null;
+}
+
+export interface ReadingEvent {
+  id: number;
+  stationId: number;
+  stationCode: string;
+  stationName: string;
+  basin: string;
+  latitude: number;
+  longitude: number;
+  waterLevelMeters: number;
+  recordedAt: string;
+  source: string;
+  levelStatus: "NORMAL" | "WARNING" | "CRITICAL";
+}
+
+export interface SimulatorStatus {
+  running: boolean;
+  intervalMs: number;
+  batchSize: number;
+  spikeProbability: number;
+  dropProbability: number;
+  emittedReadings: number;
+  simulatedSpikes: number;
+  skippedDroppedSensors: number;
+  droppedStationCodes: string[];
+  startedAt?: string | null;
+  lastTickAt?: string | null;
+}
+
+export interface SimulatorConfig {
+  intervalMs?: number;
+  batchSize?: number;
+  spikeProbability?: number;
+  dropProbability?: number;
+}
+
+export interface ImportRowError {
+  rowNumber: number;
+  rawLine: string;
+  reason: string;
+}
+
+export interface BulkImportResult {
+  dryRun: boolean;
+  atomic: boolean;
+  rolledBack: boolean;
+  totalRows: number;
+  insertedCount: number;
+  skippedDuplicates: number;
+  errorCount: number;
+  errors: ImportRowError[];
+}
+
+export interface StationSearchResult extends Station {
+  latestRecordedAt?: string | null;
+  distanceKm?: number | null;
+}
