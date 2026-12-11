@@ -1,0 +1,11 @@
+.git
+.gitignore
+.env
+*.md
+frontend/
+scripts/
+logs/
+**/target/
+.idea/
+.vscode/
+*.zip
