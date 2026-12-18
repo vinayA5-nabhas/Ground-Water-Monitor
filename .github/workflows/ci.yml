@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Java 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
@@ -32,8 +32,6 @@ jobs:
       - name: Compile and package both microservices
         run: mvn -B -pl telemetry-service,bore-analysis-service -am clean package -DskipTests
 
-      # telemetry-service offline H2 tests currently expect rows removed with SeedDataLoader.
-      # bore-analysis-service unit tests run in full here.
       - name: Run bore-analysis-service tests
         run: mvn -B -pl bore-analysis-service test
 
@@ -45,10 +43,10 @@ jobs:
         working-directory: frontend
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Node.js 20
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "20"
 
@@ -79,7 +77,7 @@ jobs:
             dockerfile: bore-analysis-service/Dockerfile
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
