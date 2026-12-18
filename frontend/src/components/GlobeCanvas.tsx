@@ -28,7 +28,6 @@ import type {
   GMaps3DLibrary,
   GMarker3DInteractiveElement,
   GMarkerLibrary,
-  GPolygon3DElement,
   GoogleMapsNamespace,
 } from "../googleMapsLoader";
 import type { GpsFix } from "../location";
