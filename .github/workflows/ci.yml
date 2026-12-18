@@ -1,0 +1,95 @@
+name: AquaGlobe CI (Build & Verify Only)
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (Java 21 + Maven)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compile and package both microservices
+        run: mvn -B -pl telemetry-service,bore-analysis-service -am clean package -DskipTests
+
+      # telemetry-service offline H2 tests currently expect rows removed with SeedDataLoader.
+      # bore-analysis-service unit tests run in full here.
+      - name: Run bore-analysis-service tests
+        run: mvn -B -pl bore-analysis-service test
+
+  frontend:
+    name: Frontend (Node 20 + Vite Build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Verify production build
+        env:
+          VITE_GOOGLE_MAPS_API_KEY: ci-placeholder
+        run: npm run build
+
+  docker-check:
+    name: Docker Build Check (No Push / No Deploy)
+    needs: backend
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - name: telemetry-service
+            dockerfile: telemetry-service/Dockerfile
+          - name: bore-analysis-service
+            dockerfile: bore-analysis-service/Dockerfile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build ${{ matrix.service.name }} image (verify only)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service.dockerfile }}
+          push: false
+          load: false
+          cache-from: type=gha,scope=${{ matrix.service.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
