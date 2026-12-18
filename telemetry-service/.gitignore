@@ -3,4 +3,3 @@ logs/
 data/
 .vscode/
 *.log
-Dockerfile
